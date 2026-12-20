@@ -1,0 +1,23 @@
+# Sources brutes (vocaux, zip, images, données personnelles) : restent en local
+docs/ideas/
+
+# État local du bridge Spec Kit / Superpowers
+.specify/bridge-events.jsonl
+.specify/bridge-snapshots/
+.specify/superpowers-handoff.json
+.superpowers/
+.worktrees/
+.claude/worktrees/
+
+# Secrets
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+*.keystore
+*.jks
+google-services.json
+GoogleService-Info.plist
+
+# Rapports des outils de sécurité (peuvent citer un secret trouvé)
+.security-reports/

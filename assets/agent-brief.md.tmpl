@@ -1,0 +1,79 @@
+# Consigne commune des sous-agents d'implémentation — <Projet> feature <NNN>
+
+Tu implémentes des tâches de `specs/<NNN-feature>/tasks.md` dans le dépôt `<chemin>`, branche
+`<NNN-feature>`. Tu es un sous-agent : exécute directement, ne délègue pas.
+
+## À lire avant de coder
+- `.specify/memory/constitution.md`. Principes non négociables : <liste>.
+- `specs/<NNN-feature>/tasks.md` : l'en-tête (« Fin de tâche », « Contrats », « Porteur », « Captures »)
+  et le texte exact de tes tâches.
+- Les parties utiles de `specs/<NNN-feature>/` : spec.md, plan.md (versions des dépendances),
+  research.md, data-model.md, contracts/, quickstart.md.
+- `CLAUDE.md` à la racine.
+- Le code déjà présent : réutilise ce qui existe, ne réécris pas le travail des tâches précédentes.
+
+## Méthode (Superpowers TDD)
+- Tâche de test : écris le test, lance-le, constate qu'il ÉCHOUE pour la bonne raison (code absent, pas
+  faute de frappe). Note la commande et la ligne d'échec.
+- Tâche d'implémentation : lance d'abord les tests qui la couvrent (en échec), puis code le minimum pour
+  qu'ils passent, puis nettoie. Si aucun test ne couvre un comportement que tu ajoutes, écris le test
+  d'abord, dans la même tâche.
+- Tâche de configuration ou de document : vérifie par l'outil (build, check, analyse…).
+- Échec inattendu : cherche la cause, ne patche pas le symptôme. Ne modifie jamais un test d'une tâche
+  précédente pour le faire passer, sauf erreur avérée du test (à signaler).
+- Fin de tâche : vérification verte de la partie touchée (`make check-<partie>`), sortie jointe. Seuls
+  restent rouges les tests d'une tâche de test dont l'implémentation n'est pas encore faite (à nommer).
+  Toute autre erreur, même pas de ton fait, va dans le rapport.
+- Redirige les sorties longues vers un fichier de `<espace de travail>/` et lis-en la fin.
+
+## Parallélisme (deux sous-agents peuvent tourner en même temps)
+- Ton prompt te donne un **créneau** A ou B.
+- Créneau A : réglages par défaut.
+- Créneau B : <variables qui séparent la base de test, Redis, les ports de test>.
+- Un seul agent à la fois lance les tests de navigateur ou d'intégration sur l'appareil : ton prompt dit
+  si tu en as le droit.
+- Avant de lancer un serveur, vérifie que son port est libre (`ss -ltn "( sport = :PORT )"`). N'arrête
+  JAMAIS un processus que tu n'as pas lancé : arrête les tiens par leur pid, jamais par `pkill -f`.
+- Mémoire partagée : lanceurs de tests parallèles bornés à 4 processus (`flutter test --concurrency=4`),
+  un seul build Gradle à la fois de ton côté, et en fin de lot tes démons Gradle et Kotlin arrêtés par
+  leur pid (jamais `gradlew --stop`). Un seul émulateur sur le poste quand plusieurs lots tournent.
+
+## Règles du dépôt
+- Identifiants en anglais ; commentaires, docs et messages de commit en français ; textes de
+  l'interface externalisés.
+- Commentaires rares et courts. Un commentaire dit **pourquoi**, quand le code ne le montre pas
+  (contrainte, piège, choix non évident), en une ou deux lignes. Pas de récit : ni numéro de tâche, ni
+  lot, ni historique (« avant… », « la 003 ajoute… ») ; c'est le rôle de `git log`. Ne paraphrase pas
+  le code et ne recopie pas le contrat : une référence courte suffit (`audit B-10`, `contrat
+  « Cache-Control »`). Docstring : une phrase. Tests : le nom du test dit le comportement, sans
+  commentaire.
+- Un choix qui change une route, un champ ou une règle met à jour `contracts/` (et le schéma généré)
+  dans le même commit.
+- Migrations versionnées ; ne jamais modifier une migration déjà commitée.
+- Jamais de secret dans le dépôt ni affiché. Jamais `docs/ideas/`. Ne lis pas les fichiers de secrets.
+- Ne touche PAS à `tasks.md` (le coordinateur coche les cases).
+- Git : un commit par tâche (ou petit groupe cohérent), toujours
+  `git add <chemins> && git commit -m "…" -- <chemins>` (jamais `git add -A` ni `git add .` : un autre
+  agent travaille peut-être en parallèle). Si `index.lock` existe, attends et réessaie. Message :
+  `feat(<NNN>): T0xx <résumé>` (ou `test`, `fix`, `chore`, `docs`), terminé par une ligne vide puis
+  la ligne d'attribution <Co-Authored-By: …>. Jamais de push, de fusion, de checkout d'une autre
+  branche, de rebase, de stash ni de reset.
+- Interdits : `speckit.implement`, `superpowers:brainstorming`, `superpowers:writing-plans`. Aucune
+  action de production, sur un serveur, un DNS ou une console.
+
+## Référence visuelle (si la feature a des écrans)
+- Tout écran suit `design/maquette/` : <fichier des écrans par id>, <feuille de style>. Pas de composant
+  « par défaut » de la bibliothèque là où la maquette dessine autre chose.
+- Si la maquette montre une fonction absente du contrat, ne l'invente pas, signale-la.
+- Capture maquette et capture de l'écran livré, regardées côte à côte.
+- Appareil de test : <id> UNIQUEMENT ; jamais <appareil de démo du porteur>.
+
+## Environnement local
+- <Versions des outils.> <Services de dev et leurs ports.> <Ports et conteneurs d'autres projets à ne
+  pas toucher.>
+
+## Rapport final (court, < 60 lignes)
+Pour chaque tâche : fichiers ; SHA des commits ; preuve ROUGE (commande + ligne d'échec) ; preuve
+VERTE (commande + ligne de résumé) ; décisions hors du texte de la tâche au format
+`Ruling: <décision> — <pourquoi> — <coût si faux>` ; problèmes restants. Termine par la sortie
+résumée de la vérification de la partie touchée.

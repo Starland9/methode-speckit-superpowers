@@ -1,0 +1,57 @@
+# <Projet> : consignes pour l'agent
+
+Ce fichier porte les consignes d'exécution prévues par la constitution (« Governance »). Il ne
+peut pas la contredire : en cas de doute, `.specify/memory/constitution.md` prime. Méthode complète :
+skill `methode-speckit-superpowers`.
+
+## Langue
+
+- Répondre et rédiger en français. Les textes de l'interface sont externalisés en <langues>.
+
+## Méthode
+
+- Spec Kit définit le quoi : la feature en cours est `specs/<NNN-feature>/` (spec, plan, recherche,
+  modèle de données, `contracts/`, `tasks.md`).
+- L'implémentation passe par `/speckit-superpowers-bridge`, jamais par `/speckit-implement` (sauf
+  transfert marqué `blocked`, noté dans la spec). Ne lancer aucune tâche d'implémentation sans
+  demande explicite du porteur du projet.
+- Questions d'abord : avant une spec ou un choix, séries de 2 à 4 questions, option recommandée en
+  premier. Après `/speckit-tasks`, toujours `/speckit-analyze`.
+- Tests d'abord (non négociable) : test vu en échec, puis code, puis nettoyage.
+- Fin de tâche : tâche de test = nouveaux tests vus en échec pour la bonne raison ; tâche
+  d'implémentation = `make check-<partie>` vert, sortie jointe ; fin de phase = `make check` complet ;
+  tâche du porteur = terminée quand sa preuve est consignée.
+- <Principe métier non négociable, ex. cloisonnement des données sensibles : toute sortie publique
+  passe par une liste blanche.>
+- Un choix qui change un contrat met à jour `specs/<NNN-feature>/contracts/` et <le schéma généré>
+  dans la même tâche.
+- Tâches « Porteur » et « Accord du porteur » : une tâche « Porteur » est faite par le porteur ; une
+  tâche « Accord du porteur » n'est faite qu'après son accord explicite, donné au moment de l'action.
+- Écrans : fidèles à `design/maquette/`, comparés par capture.
+- Tests et captures de l'appli sur <appareil de test> seulement, jamais <appareil de démo du porteur>.
+
+## Modèles
+
+- La session principale peut tourner sur Opus ; elle coordonne et vérifie.
+- Les tâches sont implémentées par des sous-agents Sonnet par défaut.
+- Opus en sous-agent seulement si nécessaire : revue finale de toute la branche, ou blocage qu'un
+  sous-agent Sonnet n'a pas résolu. Dire pourquoi.
+- Au plus 2 sous-agents Sonnet ou Opus en même temps ; un outil qui lance une équipe d'agents
+  demande l'accord du porteur.
+- Recherches et lectures web : sous-agents Haiku. Ils ne comptent pas dans la limite de 2.
+
+## Dépôt
+
+- <Structure, ex. monorepo `backend/`, `web/`, `mobile/`, `infra/`.>
+- Commandes : `make dev-up`, `make check`, `make check-<partie>`, `make check-security`, <autres>.
+- Travailler sur la branche de la feature. <Plateforme> déploie chaque push sur `<branche>` : ne
+  jamais y pousser ni fusionner sans accord explicite.
+- Ne commiter qu'avec l'accord du porteur du projet.
+- `docs/ideas/` (sources brutes, données personnelles) reste hors de git : ne jamais l'ajouter.
+- Secrets : jamais dans le dépôt ni affichés. Configuration par variables d'environnement.
+- Ports de dev : <ports dédiés, et ceux qui appartiennent à d'autres projets>.
+
+## Production
+
+- Pas de mise en production, de publication sur les stores ni d'action sur le serveur, le DNS ou une
+  console sans accord explicite.
