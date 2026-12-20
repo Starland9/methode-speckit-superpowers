@@ -34,9 +34,10 @@ Tu implémentes des tâches de `specs/<NNN-feature>/tasks.md` dans le dépôt `<
   si tu en as le droit.
 - Avant de lancer un serveur, vérifie que son port est libre (`ss -ltn "( sport = :PORT )"`). N'arrête
   JAMAIS un processus que tu n'as pas lancé : arrête les tiens par leur pid, jamais par `pkill -f`.
-- Mémoire partagée : lanceurs de tests parallèles bornés à 4 processus (`flutter test --concurrency=4`),
-  un seul build Gradle à la fois de ton côté, et en fin de lot tes démons Gradle et Kotlin arrêtés par
-  leur pid (jamais `gradlew --stop`). Un seul émulateur sur le poste quand plusieurs lots tournent.
+- Mémoire partagée (valeurs de `audit-poste.sh`) : lanceurs de tests parallèles bornés à
+  <FLUTTER_TEST_CONCURRENCY> processus (`flutter test --concurrency=<FLUTTER_TEST_CONCURRENCY>`), un seul
+  build Gradle à la fois de ton côté, et en fin de lot tes démons Gradle et Kotlin arrêtés par leur pid
+  (jamais `gradlew --stop`). Émulateur seulement si ton prompt t'en donne un.
 
 ## Règles du dépôt
 - Identifiants en anglais ; commentaires, docs et messages de commit en français ; textes de

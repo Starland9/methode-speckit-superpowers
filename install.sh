@@ -8,6 +8,8 @@ DEST="${SKILL_DIR:-$HOME/.claude/skills/methode-speckit-superpowers}"
 if [ -d "$DEST/.git" ]; then
   git -C "$DEST" pull --ff-only
   echo "Skill mis à jour : $DEST"
+  echo
+  bash "$DEST/scripts/audit-poste.sh"
   exit 0
 fi
 
@@ -24,3 +26,5 @@ else
   git clone "git@github.com:$REPO.git" "$DEST"
 fi
 echo "Skill installé : $DEST (actif à la prochaine session de Claude Code)"
+echo
+bash "$DEST/scripts/audit-poste.sh"

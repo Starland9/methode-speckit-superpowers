@@ -68,17 +68,21 @@ coûté cher la fois où elle manquait.
   - l'implémentation passe par des sous-agents Sonnet (`model: "sonnet"`) ;
   - Opus en sous-agent seulement pour la revue finale de la branche ou un blocage qu'un Sonnet n'a pas
     résolu, en disant pourquoi ;
-  - **au plus 2 sous-agents Sonnet ou Opus en même temps** ;
+  - **au plus 2 sous-agents Sonnet ou Opus en même temps**, et jamais plus que `AGENTS_MAX` de l'audit
+    du poste, même si le porteur en accorde davantage ;
   - recherches et lectures web : sous-agents Haiku (`model: "haiku"`), hors de cette limite ;
   - un outil qui lance une équipe d'agents (scan `claude-security`, workflow multi-agents) dépasse la
     limite : il faut l'accord du porteur au moment du lancement.
 - **Appareils et services du porteur** : tests et captures sur un émulateur ou un appareil dédié aux
   tests, jamais celui de ses démos. N'arrête jamais un processus, un serveur ou un conteneur que tu n'as
   pas lancé ; arrête les tiens par leur pid.
-- **Mémoire du poste** : dès que plusieurs lots tournent, borner les lanceurs de tests parallèles et les
-  démons de build, un seul émulateur à la fois ; après un plantage de l'IDE, chercher la cause et
-  arrêter les orphelins de ses agents avant de relancer (`references/pieges.md`, « Mémoire et
-  robustesse du poste »).
+- **Audit du poste d'abord** : les postes n'ont pas tous la même puissance. Lance
+  `scripts/audit-poste.sh` au démarrage d'un projet, au lancement ou à la reprise de l'exécution, et
+  après un plantage. Ses valeurs fixent le nombre de lots lourds en même temps (`AGENTS_MAX`, jamais
+  au-dessus de la limite du porteur), les processus de test, la mémoire de Gradle et le nombre
+  d'émulateurs ; elles vont dans le `CLAUDE.md` du projet, le Makefile, `gradle.properties` et
+  `agent-brief.md`. Après un plantage de l'IDE, chercher la cause et arrêter les orphelins de ses agents
+  avant de relancer (`references/pieges.md`, « Mémoire et robustesse du poste »).
 - **Worktrees** : une deuxième feature menée en parallèle (spec, maquette ou code pendant qu'une autre
   s'exécute) vit dans un worktree de Claude, `.claude/worktrees/<NNN-feature>` dans le dépôt (outil
   `EnterWorktree`, ou `git worktree add .claude/worktrees/<NNN-feature> -b <NNN-feature> <base>`),
@@ -164,6 +168,7 @@ et handoff à `complete`.
 | `references/execution-bridge.md` | lancement ou reprise de l'implémentation |
 | `references/pieges.md` | avant un lot, et quand quelque chose casse de façon bizarre |
 | `assets/CLAUDE.md.tmpl`, `assets/agent-brief.md.tmpl`, `assets/gitignore.fragment` | démarrage, lancement du bridge |
+| `scripts/audit-poste.sh` | démarrage, lancement ou reprise de l'exécution, après un plantage |
 | `scripts/gen_adapter.py`, `scripts/ledger-batch.sh`, `scripts/tick.sh`, `scripts/run-logged.sh`, `scripts/osv-gate.py` | exécution et contrôles |
 
 Le chemin des scripts est `~/.claude/skills/methode-speckit-superpowers/scripts/`. Lance chacun avec

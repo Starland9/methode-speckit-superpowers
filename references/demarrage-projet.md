@@ -5,6 +5,12 @@ porteur avec la liste de ce qu'elle va créer, puis fais-la après son accord.
 
 ## 1. Outils de la machine
 
+Commence par l'audit du poste : `~/.claude/skills/methode-speckit-superpowers/scripts/audit-poste.sh`.
+Ses valeurs vont dans le `CLAUDE.md` du projet (section Modèles), le Makefile (§ 6) et, pour une appli
+Android, `android/gradle.properties` (`org.gradle.jvmargs`, `kotlin.daemon.jvmargs`,
+`org.gradle.daemon.idletimeout=900000`). Montre au porteur ce qui coince (disque, swap, pas
+d'accélération pour l'émulateur).
+
 Vérifie avant d'installer (`command -v …`) ; n'installe que ce qui manque, avec accord.
 
 | Outil | Rôle | Installation |
@@ -81,6 +87,10 @@ Cibles attendues dès le début, même vides :
 
 Un test lancé sans aucun test peut sortir en erreur (pytest rend 5) : fais réussir la cible tant que le
 sous-projet n'a pas encore de tests, puis retire l'exception.
+
+Tout lanceur de tests parallèle reçoit une borne réglable, avec la valeur de l'audit pour défaut, par
+exemple `FLUTTER_TEST_CONCURRENCY ?= 4` puis `flutter test --concurrency=$(FLUTTER_TEST_CONCURRENCY)` :
+un processus par cœur sature la mémoire dès que plusieurs lots tournent.
 
 ## 7. Mémoire
 

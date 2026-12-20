@@ -31,10 +31,11 @@ casse de façon bizarre. Ajoute ici tout nouveau piège qui vaut pour d'autres p
 
 | Piège | Parade |
 |---|---|
-| L'IDE plante (RAM et swap pleins) et tue la session et tous les sous-agents | chercher d'abord : `free -g`, `swapon --show`, processus triés par `VmRSS` et `VmSwap` ; puis appliquer les bornes ci-dessous |
-| `flutter test` (comme tout lanceur parallèle) prend un processus par cœur ; 3 ou 4 suites en même temps saturent la mémoire | borne dans le Makefile (`FLUTTER_TEST_CONCURRENCY ?= 4` puis `flutter test --concurrency=$(FLUTTER_TEST_CONCURRENCY)`), rappelée dans `agent-brief.md` |
-| Gradle du gabarit Flutter à `-Xmx8G`, plus un démon Kotlin à 8 Go, vivants des heures | `gradle.properties` : `-Xmx4G -XX:MaxMetaspaceSize=1G`, `kotlin.daemon.jvmargs=-Xmx2G`, `org.gradle.daemon.idletimeout=900000` ; en fin de session, arrêter ses démons par pid, jamais `gradlew --stop` (il tue ceux des autres projets) |
-| Deux émulateurs et quatre lots dépassent la mémoire | un seul émulateur à la fois dès que plus de deux lots tournent ; les autres lots font le code et attendent leur tour |
+| Des limites pensées pour un gros poste font planter un poste plus modeste | `scripts/audit-poste.sh` d'abord ; ses valeurs remplacent tous les chiffres de cette section |
+| L'IDE plante (RAM et swap pleins) et tue la session et tous les sous-agents | chercher d'abord : `free -g`, `swapon --show`, processus triés par `VmRSS` et `VmSwap`, puis l'audit du poste ; appliquer ensuite les bornes ci-dessous |
+| `flutter test` (comme tout lanceur parallèle) prend un processus par cœur ; 3 ou 4 suites en même temps saturent la mémoire | borne dans le Makefile (`FLUTTER_TEST_CONCURRENCY ?= <valeur de l'audit>` puis `flutter test --concurrency=$(FLUTTER_TEST_CONCURRENCY)`), rappelée dans `agent-brief.md` |
+| Gradle du gabarit Flutter à `-Xmx8G`, plus un démon Kotlin à 8 Go, vivants des heures | `gradle.properties` : `org.gradle.jvmargs` et `kotlin.daemon.jvmargs` de l'audit, `org.gradle.daemon.idletimeout=900000` ; en fin de session, arrêter ses démons par pid, jamais `gradlew --stop` (il tue ceux des autres projets) |
+| Deux émulateurs et quatre lots dépassent la mémoire | `EMULATORS_MAX` de l'audit ; avec `EMULATOR_ALONE=oui`, aucun autre lot lourd pendant l'émulateur ; les autres lots font le code et attendent leur tour |
 | Après un plantage, les processus des agents morts (API, worker Celery, proxys, émulateur) gardent la mémoire | vérifier commande, dossier et port de chacun, puis les arrêter par pid ; émulateur par son script ; relancer chaque agent par SendMessage avec l'état de son worktree (`git status`, dernier commit) |
 | Une coupure réseau tue tous les sous-agents (`ENOTFOUND`) | attendre le retour (`getent hosts api.anthropic.com`), puis relancer chacun par SendMessage là où il s'est arrêté |
 | Un hook de build télécharge un binaire avec une limite de 60 s (`livekit_ffi`) et échoue sur réseau lent | lancer d'abord un petit `flutter test` (un dossier) pour le mettre en cache, puis la suite complète |

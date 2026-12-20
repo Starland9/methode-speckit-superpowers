@@ -21,6 +21,14 @@ git clone git@github.com:Starland9/methode-speckit-superpowers.git ~/.claude/ski
 Le skill est pris en compte à la session suivante de Claude Code. Pour le mettre à jour, relancer la même
 commande, ou `git -C ~/.claude/skills/methode-speckit-superpowers pull`.
 
+## Audit du poste
+
+Le script d'installation finit par `scripts/audit-poste.sh` (Linux et macOS). Il mesure les cœurs, la
+mémoire, le swap, le disque et l'accélération des émulateurs, puis donne les limites à tenir sur ce poste :
+lots en parallèle, processus de test, mémoire de Gradle, émulateurs. Le skill le relance au démarrage d'un
+projet, avant l'exécution des tâches et après un plantage, donc un poste modeste travaille moins vite sans
+planter.
+
 ## Dans un projet
 
 Spec Kit, le plugin Superpowers et l'extension du pont s'installent par projet : il suffit de demander à
