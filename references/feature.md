@@ -35,7 +35,11 @@ séries de 2 à 4 (AskUserQuestion), l'option recommandée en premier.
   téléphone, action dans une console). Une tâche **Accord du porteur** est faite par l'agent seulement
   après un accord explicite donné au moment de l'action (fusion sur la branche déployée, action sur le
   serveur, le DNS, l'hébergeur). L'agent ne fait jamais une tâche Porteur.
-- **Captures** : sur quel appareil, avec quelles données de démo, dans quelles langues.
+- **Captures** : sur quel appareil, avec quelles données de démo. Par défaut, la langue de la maquette
+  seulement, dans ses thèmes (clair et sombre) : les autres langues, le texte à 200 % et les variantes se
+  vérifient par les goldens des tests, sans appareil. Sur l'appareil, seulement ce que les tests ne
+  couvrent pas (hors ligne, verrou d'écran, notification, appareil photo, mesures sur réseau lent).
+  Le travail sur appareil se fait en sessions groupées de fin de feature (viser moins d'une heure).
 - **Review Focus** : les points que la revue finale Opus doit regarder en priorité (principes non
   négociables, zones à risque).
 - Tâches de test avant les tâches de code de la même histoire ; `[P]` seulement pour des tâches qui ne
