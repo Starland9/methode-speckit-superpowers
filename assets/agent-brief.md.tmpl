@@ -26,10 +26,11 @@ Tu implémentes des tâches de `specs/<NNN-feature>/tasks.md` dans le dépôt `<
   Toute autre erreur, même pas de ton fait, va dans le rapport.
 - Redirige les sorties longues vers un fichier de `<espace de travail>/` et lis-en la fin.
 
-## Parallélisme (deux sous-agents peuvent tourner en même temps)
-- Ton prompt te donne un **créneau** A ou B.
+## Parallélisme
+- Si ton prompt te donne un **créneau**, d'autres sous-agents travaillent en même temps. Sans créneau, tu es seul :
+  réglages par défaut.
 - Créneau A : réglages par défaut.
-- Créneau B : <variables qui séparent la base de test, Redis, les ports de test>.
+- Créneau B et suivants : <variables qui séparent la base de test, Redis, les ports de test>.
 - Un seul agent à la fois lance les tests de navigateur ou d'intégration sur l'appareil : ton prompt dit
   si tu en as le droit.
 - Avant de lancer un serveur, vérifie que son port est libre (`ss -ltn "( sport = :PORT )"`). N'arrête

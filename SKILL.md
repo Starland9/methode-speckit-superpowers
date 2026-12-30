@@ -63,13 +63,15 @@ coûté cher la fois où elle manquait.
   `CLAUDE.md`.
 - **Données** : `docs/ideas/` (vocaux, captures, données personnelles) reste hors de git. Aucun secret
   dans le dépôt ; configuration par variables d'environnement ; jamais afficher un secret.
-- **Modèles et limite d'agents** :
+- **Modèles et répartition** :
   - la session principale (Opus) coordonne et vérifie ;
   - l'implémentation passe par des sous-agents Sonnet (`model: "sonnet"`) ;
   - Opus en sous-agent seulement pour la revue finale de la branche ou un blocage qu'un Sonnet n'a pas
     résolu, en disant pourquoi ;
-  - **au plus 2 sous-agents Sonnet ou Opus en même temps**, et jamais plus que `AGENTS_MAX` de l'audit
-    du poste, même si le porteur en accorde davantage ;
+  - **un seul sous-agent par défaut**, pour toute la suite de tâches. Un de plus par partie indépendante, au
+    sens des trois questions de `references/execution-bridge.md` § 4 (fichiers, attente, taille). Le but est
+    le meilleur temps total, consignes, vérifications et intégration comprises ;
+  - plafond : `AGENTS_MAX` de l'audit du poste, même si le porteur en accorde davantage ;
   - recherches et lectures web : sous-agents Haiku (`model: "haiku"`), hors de cette limite ;
   - un outil qui lance une équipe d'agents (scan `claude-security`, workflow multi-agents) dépasse la
     limite : il faut l'accord du porteur au moment du lancement.
@@ -78,8 +80,8 @@ coûté cher la fois où elle manquait.
   pas lancé ; arrête les tiens par leur pid.
 - **Audit du poste d'abord** : les postes n'ont pas tous la même puissance. Lance
   `scripts/audit-poste.sh` au démarrage d'un projet, au lancement ou à la reprise de l'exécution, et
-  après un plantage. Ses valeurs fixent le nombre de lots lourds en même temps (`AGENTS_MAX`, jamais
-  au-dessus de la limite du porteur), les processus de test, la mémoire de Gradle et le nombre
+  après un plantage. Ses valeurs fixent le nombre maximal de lots lourds en même temps (`AGENTS_MAX`, ou
+  la limite du porteur si elle est plus basse), les processus de test, la mémoire de Gradle et le nombre
   d'émulateurs ; elles vont dans le `CLAUDE.md` du projet, le Makefile, `gradle.properties` et
   `agent-brief.md`. Après un plantage de l'IDE, chercher la cause et arrêter les orphelins de ses agents
   avant de relancer (`references/pieges.md`, « Mémoire et robustesse du poste »).
@@ -89,6 +91,10 @@ coûté cher la fois où elle manquait.
   jamais dans un dossier hors du dépôt. Le porteur l'a exigé : « utilise les worktree claude pas de
   dossiers externes ». `.claude/worktrees/` est dans le `.gitignore`. Les agents de l'autre feature
   reçoivent le chemin absolu du worktree et l'interdiction de toucher au dossier principal.
+  **Une copie qui ne sert plus est retirée tout de suite**, avec sa branche : dès que son travail est fusionné
+  et vérifié, puis en fin de feature. `scripts/clean-worktrees.sh <branche>` montre leur état, le même suivi
+  de noms les retire ; il garde toute copie qui a du travail non commité ou non fusionné. Ce qu'il garde
+  se règle avec le porteur, jamais avec `--force` ni `rm -rf`.
 - **Mémoire** : garde dans la mémoire persistante les décisions et points ouverts qui ne se lisent pas
   dans le dépôt (état du projet, accords donnés, préférences), pour reprendre après une coupure.
 
@@ -124,9 +130,9 @@ Détail, commandes et scripts : `references/execution-bridge.md`.
 
 - Handoff à `executing`, garde lancé, adaptateur jetable généré par `scripts/gen_adapter.py`, espace de
   travail et registre `progress.md`, consigne commune `agent-brief.md` (gabarit `assets/`).
-- Lots de 6 à 15 tâches cohérentes par sous-agent Sonnet, 2 au plus en parallèle, jamais sur les mêmes
-  fichiers ni la même base de test (créneaux A et B).
-- Au retour d'un lot, **tu relances toi-même la vérification**, sans te fier au rapport ; tu inscris les
+- Un seul sous-agent Sonnet enchaîne les tâches dans l'ordre et s'arrête à chaque fin de phase ; un autre
+  travaille en même temps seulement sur une partie indépendante (§ 4 de la référence).
+- À chaque arrêt, **tu relances toi-même la vérification**, sans te fier au rapport ; tu inscris les
   tâches au registre, recopies les `Ruling:`, coches `tasks.md` dans un commit à part.
 
 **Fin de tâche** (règle à écrire en tête de `tasks.md`) :
@@ -169,7 +175,7 @@ et handoff à `complete`.
 | `references/pieges.md` | avant un lot, et quand quelque chose casse de façon bizarre |
 | `assets/CLAUDE.md.tmpl`, `assets/agent-brief.md.tmpl`, `assets/gitignore.fragment` | démarrage, lancement du bridge |
 | `scripts/audit-poste.sh` | démarrage, lancement ou reprise de l'exécution, après un plantage |
-| `scripts/gen_adapter.py`, `scripts/ledger-batch.sh`, `scripts/tick.sh`, `scripts/run-logged.sh`, `scripts/osv-gate.py` | exécution et contrôles |
+| `scripts/gen_adapter.py`, `scripts/ledger-batch.sh`, `scripts/tick.sh`, `scripts/run-logged.sh`, `scripts/clean-worktrees.sh`, `scripts/osv-gate.py` | exécution et contrôles |
 
 Le chemin des scripts est `~/.claude/skills/methode-speckit-superpowers/scripts/`. Lance chacun avec
 `--help` (ou sans argument) pour son usage.

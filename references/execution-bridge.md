@@ -41,7 +41,7 @@ L'espace `.superpowers/sdd/<adaptateur>/` (ignoré par git) contient :
 - `progress.md`, le **registre** : première ligne = chemin de l'adaptateur ; une ligne
   `Task N: complete (commits a..b, tests: … → …)` par tâche finie ; une ligne
   `Ruling: <décision> — <pourquoi> — <coût si faux>` pour chaque écart au texte des tâches ou chaque
-  choix de méthode (ex. « sous-agents Sonnet, 2 au plus, créneaux A et B ») ;
+  choix de méthode (ex. « un seul sous-agent Sonnet, T011 à T036 ») ;
 - `agent-brief.md`, la consigne commune des sous-agents (gabarit `assets/agent-brief.md.tmpl`, à
   compléter : principes, ports, appareils, créneaux, interdits) ;
 - les journaux des vérifications (sorties longues redirigées ici, jamais dans le contexte).
@@ -52,14 +52,36 @@ Relis les tâches qui dépendent les unes des autres (une variable posée par l'
 un contrat écrit ici et consommé là) et note le résultat dans le registre (`Pre-flight: …`). Un conflit
 trouvé maintenant coûte une ligne ; trouvé au milieu d'un lot, il coûte un lot.
 
-## 4. Lots
+## 4. Répartir le travail
 
-- 6 à 15 tâches cohérentes, même sous-projet, qui finissent avec une vérification verte.
-- Un sous-agent Sonnet par lot (`model: "sonnet"`, en arrière-plan), **2 au plus en même temps**, et
-  jamais plus que `AGENTS_MAX` de l'audit du poste.
-- Deux lots parallèles ne touchent jamais les mêmes fichiers (ex. serveur d'un côté, appli de l'autre)
-  et n'utilisent pas les mêmes ressources de test : **créneau A** = réglages par défaut, **créneau B** =
-  base de test, base Redis et ports séparés, écrits dans `agent-brief.md`. Un seul agent à la fois sur
+Un **lot** est ce qu'un sous-agent Sonnet reçoit (`model: "sonnet"`, en arrière-plan). Départ : **un seul lot**,
+toute la suite de tâches jusqu'au prochain arrêt du porteur.
+
+Une **partie** est un sous-projet qui a son propre dossier et sa propre vérification (serveur, appli, outil). Une
+série de tâches de même nature est une seule partie, quel que soit son nombre de fichiers. Une partie sort du lot
+pour un autre agent quand les trois réponses sont oui :
+
+1. **Fichiers** : aucun fichier commun avec ce que font les autres agents pendant ce temps ?
+2. **Attente** : peut-elle commencer et être vérifiée sans le résultat des autres (contrat déjà figé, faux serveur
+   en place) ?
+3. **Taille** : au moins 6 tâches, ou un outil complet à elle seule ?
+
+Il y a un agent par partie qui passe, jusqu'à `AGENTS_MAX`. S'il y a plus de parties, l'agent qui finit le premier
+prend la suivante, relancé par SendMessage. L'intégration revient à un agent déjà en place, une fois les parties
+vérifiées.
+
+| Situation | Répartition |
+|---|---|
+| Suite de tâches sur les mêmes fichiers, ou chacune utilise la précédente | un agent |
+| Serveur et appli, contrats figés, 20 tâches chacun | deux agents, puis l'un d'eux pour l'intégration |
+| Petits écrans ajoutés à la même scène ou au même routeur | un agent |
+| Petites tâches `[P]` de même nature, même nombreuses | un agent, l'une après l'autre |
+
+- **Contrôle sans redécouper** : l'agent rend un rapport et s'arrête à chaque fin de phase. Tu vérifies (§ 5), puis
+  tu le relances par SendMessage : il garde son contexte. Un nouvel agent prend la suite quand le premier perd le
+  fil ou approche de la limite de son contexte.
+- **Agents en même temps** : à chacun son créneau de test. **Créneau A** = réglages par défaut ; **créneau B** et
+  suivants = base de test, base Redis et ports séparés, écrits dans `agent-brief.md`. Un seul agent à la fois sur
   l'émulateur ou les tests de navigateur.
 - Le prompt d'un lot contient : « Lis d'abord la consigne commune : <chemin>/agent-brief.md, et suis-la
   strictement. Les décisions déjà prises sont dans <chemin>/progress.md (lignes `Ruling:`) :
@@ -67,9 +89,9 @@ trouvé maintenant coûte une ligne ; trouvé au milieu d'un lot, il coûte un l
   déjà et ce qu'il ne faut pas toucher ; les tâches à ne pas faire maintenant ; la commande de fin de lot.
 - Deux features à la fois : la seconde tourne dans son worktree de Claude
   (`.claude/worktrees/<NNN-feature>`, voir SKILL.md § 2), avec son propre `.specify/feature.json`, son
-  propre transfert et son propre registre ; la limite de 2 sous-agents Sonnet ou Opus vaut pour les deux
-  features ensemble. Avant d'en coder les tâches, fusionner localement la branche dont elle part si
-  celle-ci a avancé (jamais `main` sans accord).
+  propre transfert et son propre registre ; `AGENTS_MAX` vaut pour les deux features ensemble. Avant d'en
+  coder les tâches, fusionner localement la branche dont elle part si celle-ci a avancé (jamais `main` sans
+  accord).
 - Une tâche **Porteur** ou **Accord du porteur** n'entre jamais dans un lot : arrête-toi et demande, le
   travail non bloqué continue pendant ce temps.
 
@@ -84,6 +106,9 @@ trouvé maintenant coûte une ligne ; trouvé au milieu d'un lot, il coûte un l
 3. Recopie les `Ruling:` du rapport dans le registre ; note un test écrit après le code si le
    sous-agent l'avoue.
 4. Coche les cases et commite `tasks.md` seul : `$S/tick.sh specs/<NNN-feature>/tasks.md T011 T012`.
+5. Si le lot avait sa copie de travail : une fois fusionné, et la vérification verte sur la branche
+   d'intégration, retire-la : `$S/clean-worktrees.sh <branche d'intégration> <nom>`. Chaque copie garde ses
+   propres dossiers de compilation, souvent plusieurs Go. Pas avant : une reprise du lot en aurait besoin.
 
 ## 6. Fin de phase et fin de feature
 
@@ -96,13 +121,17 @@ trouvé maintenant coûte une ligne ; trouvé au milieu d'un lot, il coûte un l
      puis la correction ;
   3. mineurs notés et remis au porteur ;
   4. `superpowers:finishing-a-development-branch` ;
-  5. `bash $B/update-handoff.sh --status complete --actor claude`.
+  5. `bash $B/update-handoff.sh --status complete --actor claude` ;
+  6. `$S/clean-worktrees.sh <branche>` : retire toutes les copies de la feature qui « peuvent partir », et
+     donne au porteur la liste de celles qui restent, avec la raison.
 
 ## 7. Reprise après une coupure
 
 Le registre et `git log` font foi, jamais la mémoire de la conversation. Relis `progress.md`,
 régénère l'adaptateur s'il a disparu, compare les cases de `tasks.md` aux lignes du registre, vérifie
 `git status` (travail non commité d'un agent arrêté : relis-le avant de reprendre, ne le jette pas).
+`$S/clean-worktrees.sh <branche>` donne d'un coup l'état de toutes les copies de travail ; retire celles des
+lots déjà fusionnés.
 Après un plantage de l'IDE ou de la machine, refais l'audit du poste et arrête par pid les processus
 restés de tes agents (`pieges.md`, « Mémoire et robustesse du poste ») avant de relancer.
 

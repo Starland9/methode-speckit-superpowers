@@ -63,7 +63,7 @@ l'accord du porteur.
 
 - `security-guidance` (plugin) : relit chaque modification et chaque fin de tour.
 - `claude-security` (plugin) : audit complet du dépôt et modèle de menaces, ponctuel. Il lance une
-  équipe d'agents, donc il dépasse la limite de 2 : accord du porteur au moment du scan.
+  équipe d'agents, donc il demande l'accord du porteur au moment du scan.
 - Trail of Bits : `insecure-defaults` (configurations qui échouent en ouvert), `static-analysis`
   (semgrep et CodeQL en local), `sharp-edges`, `supply-chain-risk-auditor`.
 - `vgv-static-security` pour Flutter (MASVS, stockage, réseau, journaux).

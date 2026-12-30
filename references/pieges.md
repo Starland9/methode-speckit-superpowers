@@ -8,6 +8,7 @@ casse de façon bizarre. Ajoute ici tout nouveau piège qui vaut pour d'autres p
 | Piège | Parade |
 |---|---|
 | Deux sous-agents commitent en même temps : l'un embarque les fichiers indexés par l'autre | toujours `git add <chemins> && git commit -m "…" -- <chemins>` |
+| Une suite qu'un agent pouvait faire seul est coupée en plusieurs lots : consignes répétées, attente, intégration à refaire | les trois questions de `execution-bridge.md` § 4 avant tout deuxième agent |
 | Deux agents partagent la même base de test et s'écrasent | créneaux A et B : base de test, base Redis et ports séparés, écrits dans `agent-brief.md` |
 | Un sous-agent écrit un test après le code | il doit l'avouer dans son rapport ; le coordinateur le note dans le registre |
 | Le rapport d'un sous-agent dit « vert » alors que ce n'est pas le cas | le coordinateur relance toujours la vérification lui-même |

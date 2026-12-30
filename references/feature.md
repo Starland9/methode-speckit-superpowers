@@ -42,6 +42,7 @@ séries de 2 à 4 (AskUserQuestion), l'option recommandée en premier.
   Le travail sur appareil se fait en sessions groupées de fin de feature (viser moins d'une heure).
 - **Review Focus** : les points que la revue finale Opus doit regarder en priorité (principes non
   négociables, zones à risque).
+- `[P]` dit que deux tâches peuvent se faire en même temps, pas qu'il faut un agent de plus.
 - Tâches de test avant les tâches de code de la même histoire ; `[P]` seulement pour des tâches qui ne
   touchent pas les mêmes fichiers ; chemins de fichiers exacts dans chaque tâche (l'adaptateur les
   extrait).
