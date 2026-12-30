@@ -54,6 +54,11 @@ trouvé maintenant coûte une ligne ; trouvé au milieu d'un lot, il coûte un l
 
 ## 4. Répartir le travail
 
+**Carte des parties, au lancement.** Passe toute la feature en revue, arrêts du porteur compris, et note dans le
+registre chaque partie avec ce qu'elle attend (`Carte: <partie> — attend <rien, une tâche, une réponse>`). Une partie
+qui n'attend rien démarre tout de suite, même si ses tâches sont numérotées après un arrêt. Si la réponse du porteur
+peut la rendre inutile, elle attend l'arrêt. Relis la carte à chaque arrêt : une partie s'est peut-être libérée.
+
 Un **lot** est ce qu'un sous-agent Sonnet reçoit (`model: "sonnet"`, en arrière-plan). Départ : **un seul lot**,
 toute la suite de tâches jusqu'au prochain arrêt du porteur.
 
@@ -74,6 +79,7 @@ vérifiées.
 |---|---|
 | Suite de tâches sur les mêmes fichiers, ou chacune utilise la précédente | un agent |
 | Serveur et appli, contrats figés, 20 tâches chacun | deux agents, puis l'un d'eux pour l'intégration |
+| Personnage, puis arrêt du porteur, puis décor ; pièces du décor dans leur propre dossier | deux agents dès le départ ; seule la pose du décor attend l'arrêt |
 | Petits écrans ajoutés à la même scène ou au même routeur | un agent |
 | Petites tâches `[P]` de même nature, même nombreuses | un agent, l'une après l'autre |
 
@@ -106,7 +112,13 @@ vérifiées.
 3. Recopie les `Ruling:` du rapport dans le registre ; note un test écrit après le code si le
    sous-agent l'avoue.
 4. Coche les cases et commite `tasks.md` seul : `$S/tick.sh specs/<NNN-feature>/tasks.md T011 T012`.
-5. Si le lot avait sa copie de travail : une fois fusionné, et la vérification verte sur la branche
+5. Lot fait dans une copie de travail : fusionne-le **dès qu'il est vérifié**, sans attendre les autres.
+   - Affiche toute la sortie de `git merge` et son code ; vérifie ensuite que le commit de fusion existe.
+   - « Pas de conflit » ne prouve rien : relis les fichiers où chacun a ajouté une ligne (scène, routeur, index,
+     migrations, identifiants) et cherche les doublons.
+   - Relance les contrôles sur l'ensemble : budgets (poids, taille, temps) et tests communs ne sont vrais qu'une
+     fois tout réuni.
+6. Si le lot avait sa copie de travail : une fois fusionné, et la vérification verte sur la branche
    d'intégration, retire-la : `$S/clean-worktrees.sh <branche d'intégration> <nom>`. Chaque copie garde ses
    propres dossiers de compilation, souvent plusieurs Go. Pas avant : une reprise du lot en aurait besoin.
 
@@ -114,6 +126,14 @@ vérifiées.
 
 - **Fin de phase** : `make check` complet, tests d'intégration et `check-security` compris, sortie
   jointe ; point avec le porteur (ce qui est fait, ce qui reste, ce qui l'attend).
+- **Version donnée au porteur** (essai, démo, aperçu) : utilise-la d'abord comme lui. Même commande de lancement, un
+  parcours entier avec de vraies entrées, et des images prises **pendant** le mouvement ou la transition, pas une
+  capture au repos. Donne-lui une copie que les agents ne modifient pas, et dis ce qui n'a pas pu être contrôlé
+  (son, vrai appareil, vraie carte graphique).
+- **Mi-parcours** : dès qu'une version entière s'utilise, un Sonnet neuf la relit en lecture seule, 60 lignes au plus.
+  Deux questions : quelles exigences de la spec la version contredit-elle, avec la preuve ? Quels tests passeraient
+  même si le code était faux ? Il regarde aussi les cas de bord et les formats extrêmes. Ses défauts importants sont
+  corrigés avant la phase suivante. La revue finale par Opus reste due.
 - **Fin de feature** :
   1. revue de toute la branche par un sous-agent Opus (dis pourquoi Opus : revue finale), avec la
      section « Review Focus » de `tasks.md` et les `Ruling:` du registre ;

@@ -113,7 +113,8 @@ Détail, gabarits et conventions de `tasks.md` : `references/feature.md`.
    R1…Rn argumentés, recherches par Haiku), data-model.md, contracts/, quickstart.md.
 5. **Maquette avant le code** pour toute feature qui a des écrans : maquette HTML locale validée par le
    porteur écran par écran (`references/feature.md`, « Maquette »). Les décisions de revue reviennent
-   dans spec, contrats, plan et tâches.
+   dans spec, contrats, plan et tâches. Pour ce qu'une maquette HTML ne montre pas (3D, animation, effet,
+   son, illustration) : **un échantillon d'abord**, la série ensuite (même fichier, « Échantillon »).
 6. `/speckit-tasks`, **puis `/speckit-analyze` à chaque fois**, sans exception : sur un projet, l'analyse
    a trouvé 14 corrections que personne n'avait vues. Corrige ce qui compte, refais l'analyse si des
    critiques ou importants restaient, puis propose le commit.
@@ -130,10 +131,12 @@ Détail, commandes et scripts : `references/execution-bridge.md`.
 
 - Handoff à `executing`, garde lancé, adaptateur jetable généré par `scripts/gen_adapter.py`, espace de
   travail et registre `progress.md`, consigne commune `agent-brief.md` (gabarit `assets/`).
-- Un seul sous-agent Sonnet enchaîne les tâches dans l'ordre et s'arrête à chaque fin de phase ; un autre
-  travaille en même temps seulement sur une partie indépendante (§ 4 de la référence).
+- Au lancement, **carte des parties de toute la feature**, pas seulement jusqu'au prochain arrêt du porteur.
+  Un seul sous-agent Sonnet enchaîne les tâches dans l'ordre et s'arrête à chaque fin de phase ; un autre
+  travaille en même temps seulement sur une partie indépendante, lancée dès que possible (§ 4 de la référence).
 - À chaque arrêt, **tu relances toi-même la vérification**, sans te fier au rapport ; tu inscris les
   tâches au registre, recopies les `Ruling:`, coches `tasks.md` dans un commit à part.
+- Avant de donner une version au porteur : **contrôlée comme il va s'en servir** (§ 6 de la référence).
 
 **Fin de tâche** (règle à écrire en tête de `tasks.md`) :
 - tâche de test : nouveaux tests vus en échec pour la bonne raison, commande et ligne d'échec jointes ;
@@ -142,6 +145,9 @@ Détail, commandes et scripts : `references/execution-bridge.md`.
 - fin de phase : `make check` complet (sécurité et tests d'intégration compris), sortie jointe, point
   avec le porteur ;
 - tâche « Porteur » : terminée quand sa preuve est consignée.
+
+**À mi-parcours**, dès qu'une version entière s'utilise : relecture courte par un Sonnet neuf, en lecture
+seule (§ 6 de la référence). Un défaut vu là ne se construit pas dessus.
 
 **Fin de feature** : revue de toute la branche par un sous-agent Opus (section « Review Focus » de
 `tasks.md` et `Ruling:` du registre), une passe de corrections (chaque défaut grave ou important reçoit

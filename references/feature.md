@@ -70,5 +70,25 @@ Pour toute feature avec des écrans, avant le code :
   feuille de style (libellés, composants, bouton principal…) et une capture maquette/appli regardée côte
   à côte. Une fonction que la maquette montre hors du contrat se signale, elle ne s'invente pas.
 
+## Échantillon
+
+Pour ce qui se juge à l'œil ou à l'oreille et qu'une maquette HTML ne montre pas : modèle 3D, animation, effet, son,
+illustration, texte de marque. Refaire une série entière coûte des heures, refaire un exemplaire quelques minutes.
+
+1. **Un seul exemplaire de chaque nature**, le plus difficile ou le plus vu : une animation, un effet, une pièce, un son.
+   Dans ses vraies conditions : taille réelle, vrai fond, en mouvement.
+2. **La consigne dit trois choses** : à quoi ça doit ressembler (référence nommée ou image), à quoi ça **ne doit pas**
+   ressembler (« pas des cailloux », « pas un klaxon »), et comment on tranche (« reconnu à 100 pixels »).
+3. **Vérifie que c'est faisable** avant de l'écrire dans un contrat : une pose que les proportions du personnage
+   interdisent se découvre en un essai, pas après toute la série.
+4. Tu juges l'exemplaire, ou le porteur s'il est là. Refusé : on change la consigne, pas seulement le résultat. Au
+   deuxième refus, change d'approche au lieu de retoucher.
+5. Accepté : il devient la référence de la série, citée dans la consigne de l'agent.
+
+Dans `tasks.md`, l'échantillon est une tâche à part, avant la série. Un son que personne ne peut écouter est marqué
+« non écouté » jusqu'à l'avis du porteur.
+
+## Rendu comparé
+
 Le porteur a relevé une fois que l'appli « faisait générique » malgré les bonnes couleurs : reprendre la
 palette et la police ne suffit pas, un écran non comparé visuellement dérive.

@@ -12,6 +12,11 @@ casse de façon bizarre. Ajoute ici tout nouveau piège qui vaut pour d'autres p
 | Deux agents partagent la même base de test et s'écrasent | créneaux A et B : base de test, base Redis et ports séparés, écrits dans `agent-brief.md` |
 | Un sous-agent écrit un test après le code | il doit l'avouer dans son rapport ; le coordinateur le note dans le registre |
 | Le rapport d'un sous-agent dit « vert » alors que ce n'est pas le cas | le coordinateur relance toujours la vérification lui-même |
+| Fusion refusée en silence : la sortie de `git merge` était filtrée | toute la sortie et le code affichés, puis `git log -1` ; tester l'ensemble réuni, pas supposer |
+| Fusion sans conflit mais fausse : deux branches ont pris le même identifiant, numéro de migration ou rang | relire les fichiers partagés après chaque fusion et y chercher les doublons |
+| Chaque lot tient son budget, l'ensemble le dépasse | mesurer sur l'ensemble réuni, à l'état le plus chargé et non à l'ouverture |
+| Version cassée donnée au porteur : contrôlée sur une image fixe, le défaut ne se voyait qu'en mouvement | parcours entier avec de vraies entrées, images prises pendant le mouvement (`execution-bridge.md` § 6) |
+| Un agent se fige (aucune réponse pendant dix minutes) | `git status` et `git log` d'abord, puis SendMessage avec ce qui est acquis et le point exact où reprendre |
 | Un agent arrêté laisse un fichier modifié non commité | le relire avant de reprendre ; ne pas le jeter ni le commiter à l'aveugle |
 | Le scratchpad est vidé au redémarrage : l'adaptateur disparaît | `plan-path` de l'espace de travail garde son chemin ; le régénérer avec `gen_adapter.py` |
 | Les agents de recherche web inventent ou se trompent (skill inexistant, commande fausse, champ JSON absent) | vérifier par `gh api`, par l'outil lui-même ou par un essai dans un dossier jetable avant d'écrire quoi que ce soit |
